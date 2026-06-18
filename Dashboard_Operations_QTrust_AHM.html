@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QTRUST × AHM — Product Authenticity Dashboard (Operations)</title>
+<style>
+  :root{
+    --navy:#16264f;--blue:#2E5496;--blue2:#4a72c4;--ink:#1b2334;--muted:#6c7689;
+    --bg:#e9edf4;--card:#ffffff;--line:#e4e9f1;--soft:#f4f7fb;
+    --green:#1f9d6b;--teal:#1aa89a;--amber:#e0a200;--orange:#e06b3e;--red:#d64545;
+    --shadow:0 1px 2px rgba(16,32,64,.06),0 6px 18px rgba(16,32,64,.06);
+  }
+  *{box-sizing:border-box}html,body{margin:0;padding:0}
+  body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1360px;margin:0 auto;padding:0 22px 40px;}
+  .topbar{background:linear-gradient(100deg,var(--navy),var(--blue) 130%);color:#fff;padding:16px 0;position:sticky;top:0;z-index:30;box-shadow:0 2px 12px rgba(16,32,64,.18);}
+  .topbar .wrap{display:flex;align-items:center;gap:20px;padding-top:0;padding-bottom:0;}
+  .brand{display:flex;align-items:center;gap:14px;}
+  .logo{font-weight:800;letter-spacing:.5px;font-size:18px;white-space:nowrap;}
+  .logo .x{opacity:.55;font-weight:500;margin:0 6px;}
+  .sequre{font-size:11px;text-transform:uppercase;letter-spacing:2px;opacity:.7;margin-top:2px;}
+  .titleblock{border-left:1px solid rgba(255,255,255,.25);padding-left:18px;}
+  .titleblock h1{font-size:16px;margin:0;font-weight:700;}
+  .titleblock p{margin:2px 0 0;font-size:12px;opacity:.78;}
+  .controls{margin-left:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+  .live{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.12);padding:7px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;border:0;color:#fff;font-family:inherit;}
+  .live .pd{width:9px;height:9px;border-radius:50%;background:#37d39b;box-shadow:0 0 0 0 rgba(55,211,155,.7);animation:pulse 1.6s infinite;}
+  .live.paused .pd{background:#e0a200;animation:none;}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(55,211,155,.6)}70%{box-shadow:0 0 0 7px rgba(55,211,155,0)}100%{box-shadow:0 0 0 0 rgba(55,211,155,0)}}
+  .btn{background:rgba(255,255,255,.12);border:0;color:#fff;font-family:inherit;font-size:12px;font-weight:700;padding:8px 13px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
+  .btn:hover{background:rgba(255,255,255,.22);}
+  .updated{font-size:11px;opacity:.72;text-align:right;line-height:1.3;}.updated b{display:block;font-size:12px;opacity:1;}
+  .navrow{margin-top:14px;border-top:1px solid rgba(255,255,255,.15);}
+  .navtabs{max-width:1360px;margin:0 auto;padding:11px 22px 0;display:flex;gap:8px;}
+  .navtab{display:flex;align-items:center;gap:8px;color:rgba(255,255,255,.78);text-decoration:none;font-size:13px;font-weight:700;padding:9px 16px;border-radius:8px 8px 0 0;}
+  .navtab:hover{background:rgba(255,255,255,.12);color:#fff;}
+  .navtab.active{background:var(--bg);color:var(--navy);}
+  .navtab .lv{font-size:10px;font-weight:800;padding:2px 6px;border-radius:5px;background:rgba(255,255,255,.16);color:#fff;}
+  .navtab.active .lv{background:rgba(46,84,150,.12);color:var(--blue);}
+
+  .sectlabel{display:flex;align-items:center;gap:10px;margin:24px 2px 12px;}
+  .sectlabel h2{font-size:13px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin:0;font-weight:700;}
+  .sectlabel .line{flex:1;height:1px;background:var(--line);}
+
+  .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 15px;box-shadow:var(--shadow);display:flex;flex-direction:column;min-height:104px;}
+  .kpi .lab{font-size:11.5px;color:var(--muted);font-weight:600;min-height:30px;}
+  .kpi .val{font-size:25px;font-weight:800;letter-spacing:-.5px;margin-top:4px;color:var(--navy);}
+  .kpi .val small{font-size:13px;font-weight:700;color:var(--muted);}
+  .kpi .foot{margin-top:auto;font-size:11.5px;font-weight:600;}
+  .kpi .foot.up{color:var(--green);}.kpi .foot.warn{color:var(--red);}.kpi .foot.muted{color:var(--muted);}
+  a.kpi.link{cursor:pointer;text-decoration:none;color:inherit;position:relative;transition:transform .1s,box-shadow .1s,border-color .1s;}
+  a.kpi.link:hover{transform:translateY(-2px);box-shadow:0 6px 22px rgba(16,32,64,.13);border-color:var(--blue2);}
+  .kpi .go{position:absolute;top:11px;right:12px;font-size:12px;color:var(--blue);opacity:0;transition:opacity .1s;}
+  a.kpi.link:hover .go{opacity:1;}
+  .panel h3 a.h3link{color:inherit;text-decoration:none;}
+  .panel h3 a.h3link:hover{color:var(--blue);}
+  .panel h3 a.h3link .ar{font-size:12px;opacity:.45;margin-left:5px;}
+  .panel h3 a.h3link:hover .ar{opacity:1;}
+  .sectlabel a.seclink{font-size:12px;font-weight:700;color:var(--blue);text-decoration:none;white-space:nowrap;}
+  .sectlabel a.seclink:hover{text-decoration:underline;}
+
+  .grid{display:grid;gap:16px;}
+  .g-feed{grid-template-columns:1.55fr 1fr;}
+  .g-1-1{grid-template-columns:1fr 1fr;}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;box-shadow:var(--shadow);}
+  .panel h3{margin:0;font-size:15px;font-weight:750;color:var(--navy);}
+  .panel .sub{font-size:12px;color:var(--muted);margin:3px 0 14px;}
+  .phead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+  .note{font-size:11.5px;color:var(--muted);font-style:italic;margin-top:12px;}
+
+  /* verdict badges */
+  .vb{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:20px;white-space:nowrap;}
+  .vb.genuine{background:#e7f6ee;color:#177a52;}
+  .vb.review{background:#fbf2da;color:#9a7400;}
+  .vb.suspected{background:#fbe9e1;color:#bf4d23;}
+  .vb.confirmed{background:#fdecec;color:#b32d2d;}
+
+  /* feed */
+  .feed{max-height:430px;overflow:auto;}
+  table.feed-t{width:100%;border-collapse:collapse;}
+  table.feed-t th{position:sticky;top:0;background:var(--soft);text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);padding:9px 10px;border-bottom:2px solid var(--line);z-index:2;}
+  table.feed-t td{padding:9px 10px;border-bottom:1px solid var(--line);font-size:12.5px;white-space:nowrap;}
+  table.feed-t tr:last-child td{border-bottom:0;}
+  .pn{font-family:'SFMono-Regular',Consolas,'Liberation Mono',monospace;font-weight:600;font-size:11.5px;}
+  .tcell{color:var(--muted);font-variant-numeric:tabular-nums;}
+  @keyframes flashin{from{background:#e7f1ff;}to{background:transparent;}}
+  tr.newrow td{animation:flashin 2.2s ease-out;}
+
+  /* alerts */
+  .chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px;}
+  .chip{font-size:11.5px;font-weight:700;padding:5px 11px;border-radius:20px;border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer;}
+  .chip.active{background:var(--navy);color:#fff;border-color:var(--navy);}
+  .alerts{display:flex;flex-direction:column;gap:9px;max-height:430px;overflow:auto;}
+  .alert{border:1px solid var(--line);border-left-width:4px;border-radius:10px;padding:10px 12px;cursor:pointer;transition:background .12s;}
+  .alert:hover{background:var(--soft);}
+  .alert.sel{background:#eef3fb;border-color:var(--blue2);}
+  .alert.Critical{border-left-color:var(--red);}
+  .alert.High{border-left-color:var(--orange);}
+  .alert.Medium{border-left-color:var(--amber);}
+  .alert .ar1{display:flex;justify-content:space-between;align-items:center;gap:8px;}
+  .alert .atype{font-weight:750;font-size:13px;}
+  .sev{font-size:10px;font-weight:800;padding:2px 8px;border-radius:20px;text-transform:uppercase;letter-spacing:.4px;}
+  .sev.Critical{background:#fdecec;color:#b32d2d;}.sev.High{background:#fbe9e1;color:#bf4d23;}.sev.Medium{background:#fbf2da;color:#9a7400;}
+  .alert .ar2{font-size:11.5px;color:var(--muted);margin-top:4px;display:flex;gap:10px;flex-wrap:wrap;}
+  .stat{font-size:10px;font-weight:700;padding:1px 7px;border-radius:20px;}
+  .stat.New{background:#e8f0fb;color:#1f5aa8;}.stat.Investigating{background:#fbf2da;color:#9a7400;}.stat.Resolved{background:#e7f6ee;color:#177a52;}
+
+  /* investigation timeline */
+  .invhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px;}
+  .invmeta{font-size:12px;color:var(--muted);}
+  .invmeta b{color:var(--ink);font-family:'SFMono-Regular',Consolas,monospace;}
+  .timeline{display:flex;align-items:flex-start;gap:0;margin:18px 0 8px;}
+  .tnode{flex:1;display:flex;flex-direction:column;align-items:center;position:relative;text-align:center;padding:0 4px;}
+  .tnode .conn{position:absolute;top:18px;left:-50%;width:100%;height:3px;background:var(--line);z-index:0;}
+  .tnode:first-child .conn{display:none;}
+  .tnode .ic{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;color:#fff;position:relative;z-index:1;border:3px solid #fff;}
+  .ic.ok{background:var(--green);}.ic.flag{background:var(--orange);}.ic.missing{background:var(--red);}.ic.na{background:#c3ccdb;}
+  .tnode .tl{font-size:12px;font-weight:700;margin-top:8px;}
+  .tnode .ts{font-size:10.5px;color:var(--muted);margin-top:2px;line-height:1.35;}
+  .conn.ok{background:var(--green);}.conn.broken{background:repeating-linear-gradient(90deg,var(--red),var(--red) 5px,transparent 5px,transparent 10px);}
+  .verdict-line{margin-top:14px;padding:11px 14px;border-radius:10px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:9px;}
+  .verdict-line.bad{background:#fdf2f2;color:#b32d2d;}
+  .verdict-line.warn{background:#fbf7ea;color:#9a7400;}
+  .verdict-line.good{background:#eef7f1;color:#177a52;}
+  .jtbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px;}
+  .jtsearch{font-family:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:9px 13px;min-width:300px;color:var(--ink);}
+  .jtsearch:focus{outline:none;border-color:var(--blue2);}
+  .jtgo{background:var(--navy);color:#fff;border:0;border-radius:8px;padding:10px 16px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;}
+  .jtgo:hover{background:var(--blue);}
+  .jtex{font-size:11.5px;color:var(--muted);margin-left:6px;}
+  .jtchip{display:inline-block;font-family:'SFMono-Regular',Consolas,monospace;font-size:11.5px;font-weight:600;background:var(--soft);border:1px solid var(--line);border-radius:20px;padding:4px 10px;margin:2px;cursor:pointer;color:var(--blue);}
+  .jtchip:hover{background:#eef3fb;border-color:var(--blue2);}
+  .jtsum{display:flex;flex-wrap:wrap;gap:22px;align-items:center;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:16px 0 6px;}
+  .jtsum .qid{font-family:'SFMono-Regular',Consolas,monospace;font-weight:800;font-size:16px;color:var(--navy);}
+  .jtsum .kv{font-size:11px;color:var(--muted);}.jtsum .kv b{color:var(--ink);display:block;font-size:13px;font-weight:700;margin-top:1px;}
+  .jtgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:6px;}
+  .jth{font-size:12px;font-weight:750;color:var(--navy);margin:14px 0 8px;text-transform:uppercase;letter-spacing:.5px;}
+  .scanitem{display:grid;grid-template-columns:118px 1fr auto;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);}
+  .scanitem:last-child{border-bottom:0;}
+  .scanitem .st{font-variant-numeric:tabular-nums;font-size:11.5px;color:var(--muted);}
+  .scanitem .sc{font-weight:700;font-size:13px;}.scanitem .sc small{display:block;font-weight:500;color:var(--muted);font-size:10.5px;}
+  .jtnum{width:22px;height:22px;border-radius:50%;background:var(--navy);color:#fff;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;margin-right:6px;}
+
+  /* map */
+  svg.map{width:100%;height:auto;display:block;}
+  .island{fill:#dde3ee;}.islabel{fill:#aab4c6;font-size:13px;font-weight:600;}
+  .bub{stroke:#fff;stroke-width:1.5;}.citylab{font-size:10.5px;fill:var(--ink);font-weight:600;}
+
+  /* event log */
+  table.log{width:100%;border-collapse:collapse;}
+  table.log th{position:sticky;top:0;background:var(--soft);text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);padding:9px 10px;border-bottom:2px solid var(--line);z-index:2;}
+  table.log td{padding:9px 10px;border-bottom:1px solid var(--line);font-size:12.5px;white-space:nowrap;}
+  table.log tr:last-child td{border-bottom:0;}
+  .logscroll{max-height:300px;overflow:auto;}
+
+  .footer{margin-top:30px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);}
+  .footer .ft{background:#fff;border:1px solid var(--line);border-radius:20px;padding:4px 12px;font-weight:600;}
+  @media(max-width:1200px){.kpis{grid-template-columns:repeat(3,1fr);}}
+  @media(max-width:1000px){.g-feed,.g-1-1{grid-template-columns:1fr;}.timeline{flex-wrap:wrap;gap:10px;}.tnode{flex:0 0 30%;}.tnode .conn{display:none;}}
+  @media(max-width:760px){.kpis{grid-template-columns:repeat(2,1fr);}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap">
+    <div class="brand">
+      <div>
+        <div class="logo">QTRUST<span class="x">×</span>AHM</div>
+        <div class="sequre">SeQure Authentication</div>
+      </div>
+      <div class="titleblock">
+        <h1>Product Authenticity Dashboard — Operations</h1>
+        <p>Level 3 · Operational — live monitoring, alerts &amp; investigation</p>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="live" id="liveBtn"><span class="pd"></span><span id="liveTxt">Live</span></button>
+      <button class="btn" id="refreshBtn">↻ Refresh</button>
+      <div class="updated">Last event<b id="lastEvt">—</b></div>
+    </div>
+  </div>
+  <div class="navrow"><div class="navtabs">
+    <a class="navtab" href="Dashboard_Executive_QTrust_AHM.html"><span class="lv">L1</span>Executive</a>
+    <a class="navtab" href="Dashboard_Manager_QTrust_AHM.html"><span class="lv">L2</span>Manager</a>
+    <a class="navtab active" href="Dashboard_Operations_QTrust_AHM.html"><span class="lv">L3</span>Operations</a>
+  </div></div>
+</div>
+
+<div class="wrap">
+
+  <div class="sectlabel"><h2>Today</h2><div class="line"></div></div>
+  <div class="kpis" id="kpiRow"></div>
+
+  <div class="sectlabel"><h2>Live Monitoring</h2><div class="line"></div></div>
+  <div class="grid g-feed">
+    <div class="panel">
+      <div class="phead"><div><h3><a class="h3link" href="Dashboard_Operations_Detail_QTrust_AHM.html?m=feed">Live Scan Feed<span class="ar">↗</span></a></h3><div class="sub">Most recent scans across all channels · near real-time</div></div></div>
+      <div class="feed">
+        <table class="feed-t">
+          <thead><tr><th>Time</th><th>Part Number</th><th>Location</th><th>Verdict</th><th>Channel</th></tr></thead>
+          <tbody id="feedBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="phead"><div><h3><a class="h3link" href="Dashboard_Operations_Detail_QTrust_AHM.html?m=queue">Active Alert Queue<span class="ar">↗</span></a></h3><div class="sub">Click an alert to investigate · filter by severity</div></div></div>
+      <div class="chips" id="sevChips">
+        <span class="chip active" data-s="all">All</span>
+        <span class="chip" data-s="Critical">Critical</span>
+        <span class="chip" data-s="High">High</span>
+        <span class="chip" data-s="Medium">Medium</span>
+      </div>
+      <div class="alerts" id="alertList"></div>
+    </div>
+  </div>
+
+  <div class="sectlabel"><h2>Per-QR Investigation — Provenance Chain</h2><div class="line"></div><a class="seclink" href="Dashboard_Operations_Detail_QTrust_AHM.html?m=investigation">Detail ↗</a></div>
+  <div class="panel">
+    <div class="invhead">
+      <div class="invmeta">QR&nbsp; <b id="invQr">—</b> &nbsp;·&nbsp; <span id="invPn"></span> &nbsp;·&nbsp; <span id="invCat"></span></div>
+      <div style="display:flex;align-items:center;gap:14px;"><span class="invmeta" id="invSev"></span><button class="jtgo" id="invTrack" style="font-size:12px;padding:8px 14px;">Track journey ↗</button></div>
+    </div>
+    <div class="timeline" id="timeline"></div>
+    <div id="verdictLine"></div>
+    <div class="note">Distribution scans are operated on AHM&#39;s internal system and are not yet visible to QTRUST (shown neutral). Provenance is assessed on generate, print and production events.</div>
+  </div>
+
+  <div class="sectlabel"><h2>QR Journey Tracker</h2><div class="line"></div></div>
+  <div class="panel">
+    <div class="phead"><div><h3>Track a QR Code End-to-End</h3><div class="sub">Search any QR ID to trace its full lifecycle and every scan location</div></div></div>
+    <div class="jtbar">
+      <input id="jtInput" class="jtsearch" type="text" placeholder="Enter QR ID (e.g. SQ-7F3A-2291-91C)…">
+      <button id="jtBtn" class="jtgo">Track journey</button>
+      <span class="jtex">Examples:</span><span id="jtChips"></span>
+    </div>
+    <div id="jtResult"></div>
+  </div>
+
+  <div class="sectlabel"><h2>Recent Anomalies</h2><div class="line"></div></div>
+  <div class="grid g-1-1">
+    <div class="panel">
+      <div class="phead"><div><h3><a class="h3link" href="Dashboard_Operations_Detail_QTrust_AHM.html?m=anomap">Recent Anomaly Map<span class="ar">↗</span></a></h3><div class="sub">Flagged scans in the last 6 hours · color = severity</div></div>
+        <div style="font-size:11.5px;color:var(--muted);display:flex;gap:12px;">
+          <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--red)"></span> Critical</span>
+          <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--orange)"></span> High</span>
+          <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--amber)"></span> Medium</span>
+        </div>
+      </div>
+      <div id="mapwrap"></div>
+    </div>
+    <div class="panel">
+      <div class="phead"><div><h3><a class="h3link" href="Dashboard_Operations_Detail_QTrust_AHM.html?m=log">Anomaly Event Log<span class="ar">↗</span></a></h3><div class="sub">Filterable log of flagged events</div></div></div>
+      <div class="chips" id="logChips">
+        <span class="chip active" data-t="all">All</span>
+        <span class="chip" data-t="Cloning">Cloning</span>
+        <span class="chip" data-t="Copyproof">Copyproof</span>
+        <span class="chip" data-t="Provenance">Provenance</span>
+        <span class="chip" data-t="Unregistered">Unregistered</span>
+      </div>
+      <div class="logscroll">
+        <table class="log"><thead><tr><th>Time</th><th>Type</th><th>Part Number</th><th>Location</th><th>Severity</th></tr></thead>
+        <tbody id="logBody"></tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div>QTRUST × AHM · SeQure Authentication — Operations Product Authenticity Dashboard</div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <span class="ft">Prototype · illustrative data</span>
+      <span class="ft">Confidential — QTRUST &amp; AHM internal</span>
+    </div>
+  </div>
+</div>
+
+<script>
+const C={navy:'#16264f',blue:'#2E5496',green:'#1f9d6b',amber:'#e0a200',orange:'#e06b3e',red:'#d64545',muted:'#6c7689'};
+const DETAIL='Dashboard_Operations_Detail_QTrust_AHM.html';
+const PNS=[
+  ['08234-M5L-B1N0','Oil'],['08232-M5J-A0L0','Oil'],['08234-M99-K1L0','Oil'],['08234-M9X-E1R0','Oil'],
+  ['06430-K0J-N010','Brake Pad'],['06430-KVB-T020','Brake Pad'],['06435-K0J-N010','Brake Shoe'],
+  ['43120-K0J-N010','Brake Shoe'],['23100-K0J-N010','Drive Belt'],['23100-KZL-B030','Drive Belt'],
+  ['13101-K0R-A000','Piston'],['13101-KZP-C020','Piston'],
+];
+const CITIES=['Jakarta','Bandung','Surabaya','Semarang','Medan','Makassar','Denpasar','Palembang','Pekanbaru','Bekasi','Tangerang','Yogyakarta'];
+const CHANNELS=['SeQure App','WhatsApp','Web'];
+const VERDICTS=[
+  {k:'genuine',label:'Genuine',w:90},{k:'review',label:'Needs Review',w:4},
+  {k:'suspected',label:'Suspected',w:4},{k:'confirmed',label:'Confirmed Fake',w:2},
+];
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function weightedVerdict(){let r=Math.random()*100,c=0;for(const v of VERDICTS){c+=v.w;if(r<=c)return v;}return VERDICTS[0];}
+function pad(n){return String(n).padStart(2,'0');}
+
+// clock
+let clock=new Date(); clock.setHours(8,14,3,0);
+function tickTime(){clock=new Date(clock.getTime()+ (2000+Math.random()*3500)); return pad(clock.getHours())+':'+pad(clock.getMinutes())+':'+pad(clock.getSeconds());}
+
+// KPIs
+function renderKPIs(){
+  const k=[
+    {id:'scans',lab:'Scans Today',val:'47,820',foot:'▲ 8% vs daily avg',cls:'up'},
+    {id:'anomalies',lab:'Anomalies Today',val:'132',foot:'1.1% of scans',cls:'muted'},
+    {id:'alerts',lab:'Active Alerts',val:'6',foot:'2 critical · needs action',cls:'warn'},
+    {id:'response',lab:'Avg Response Time',val:'38<small> min</small>',foot:'▼ 6 min vs last week',cls:'up'},
+    {id:'provfail',lab:'Provenance Failures',val:'24',foot:'missing upstream trace',cls:'warn'},
+    {id:'copyproof',lab:'Copyproof Fails',val:'19',foot:'physical clone signal',cls:'warn'},
+  ];
+  document.getElementById('kpiRow').innerHTML=k.map(x=>`
+    <a class="kpi link" href="${DETAIL}?m=${x.id}"><span class="go">Detail ↗</span><div class="lab">${x.lab}</div><div class="val">${x.val}</div><div class="foot ${x.cls}">${x.foot}</div></a>`).join('');
+}
+
+// Live feed
+let feedRows=[];
+function makeScan(){
+  const [pn,cat]=pick(PNS); const v=weightedVerdict();
+  return {t:tickTime(),pn,cat,city:pick(CITIES),v,ch:pick(CHANNELS)};
+}
+function feedRowHtml(r,isNew){
+  return `<tr class="${isNew?'newrow':''}"><td class="tcell">${r.t}</td><td class="pn">${r.pn}</td><td>${r.city}</td><td><span class="vb ${r.v.k}">${r.v.label}</span></td><td class="tcell">${r.ch}</td></tr>`;
+}
+function renderFeed(){document.getElementById('feedBody').innerHTML=feedRows.map((r,i)=>feedRowHtml(r,i===0&&r._new)).join('');}
+function addScan(){const r=makeScan();r._new=true;feedRows.forEach(x=>x._new=false);feedRows.unshift(r);if(feedRows.length>13)feedRows.pop();document.getElementById('lastEvt').textContent=r.t+' WIB';renderFeed();}
+let live=true,feedTimer=null;
+function startFeed(){if(feedTimer)clearInterval(feedTimer);feedTimer=setInterval(()=>{if(live)addScan();},3400);}
+
+// Alerts + provenance chains
+const STAGES=['Generate','Print','Production','Distribution','Consumer'];
+function chain(states,places){return STAGES.map((s,i)=>({stage:s,st:states[i],place:places[i]||''}));}
+const ALERTS=[
+  {id:'A-2041',type:'Cloning suspected',sev:'Critical',status:'New',qr:'SQ-7F3A-…-91C',track:'SQ-7F3A-2291-91C',pn:'08234-M99-K1L0',cat:'Oil',loc:'Surabaya / Medan',time:'08:11',
+   chain:chain(['ok','ok','ok','na','flag'],['QTRUST','Cahaya','Oil Maker B · B-2231','—','2 scans · 1,180 km apart']),
+   verdict:{cls:'bad',txt:'Genuine code cloned — same QR scanned in two distant locations within 40 minutes.'}},
+  {id:'A-2039',type:'Provenance gap',sev:'High',status:'Investigating',qr:'SQ-22B8-…-4D0',track:'SQ-22B8-7740-4D0',pn:'06430-KVB-T020',cat:'Brake Pad',loc:'Makassar',time:'08:03',
+   chain:chain(['ok','ok','missing','na','flag'],['QTRUST','Ohtomi','No production scan','—','Consumer scan present']),
+   verdict:{cls:'bad',txt:'No production scan on record — code likely diverted from printing surplus before application.'}},
+  {id:'A-2036',type:'Unregistered (rogue QR)',sev:'Critical',status:'New',qr:'SQ-????-…-???',track:'SQ-RGUE-0000-XXX',pn:'43120-K0J-N010',cat:'Brake Shoe',loc:'Medan',time:'07:52',
+   chain:chain(['missing','na','na','na','flag'],['Not in registry','—','—','—','Consumer scan']),
+   verdict:{cls:'bad',txt:'QR not found in generation registry — definitively counterfeit (rogue code).'}},
+  {id:'A-2033',type:'Copyproof fail',sev:'High',status:'Investigating',qr:'SQ-9C14-…-77E',track:'SQ-9C14-7731-77E',pn:'08234-M9P-F0S0',cat:'Oil',loc:'Pekanbaru',time:'07:40',
+   chain:chain(['ok','ok','ok','na','flag'],['QTRUST','Menara','Oil Maker B · B-2230','—','Copyproof canvas failed']),
+   verdict:{cls:'bad',txt:'Upstream chain intact but copyproof canvas failed — physical label clone of a genuine code.'}},
+  {id:'A-2030',type:'Velocity spike',sev:'Medium',status:'Investigating',qr:'SQ-4A77-…-12B',track:'SQ-4A77-3120-12B',pn:'23100-KZL-B030',cat:'Drive Belt',loc:'Bandung',time:'07:28',
+   chain:chain(['ok','ok','ok','na','flag'],['QTRUST','Ohtomi','Drive Belt Vendor · D-1190','—','Unusual scan burst']),
+   verdict:{cls:'warn',txt:'Abnormal scan velocity on this part number — monitor; may indicate localized cloning.'}},
+  {id:'A-2027',type:'Location anomaly',sev:'Medium',status:'Resolved',qr:'SQ-6E90-…-A35',track:'SQ-6E90-8845-A35',pn:'13101-KZP-C020',cat:'Piston',loc:'Palembang',time:'07:05',
+   chain:chain(['ok','ok','ok','na','flag'],['QTRUST','KDS','Piston Vendor · P-0455','—','Outside expected route']),
+   verdict:{cls:'warn',txt:'Scan outside the expected distribution region — resolved as authorized cross-region transfer.'}},
+];
+let sevFilter='all', selAlert=ALERTS[0];
+function renderAlerts(){
+  const list=ALERTS.filter(a=>sevFilter==='all'||a.sev===sevFilter);
+  document.getElementById('alertList').innerHTML=list.map(a=>`
+    <div class="alert ${a.sev} ${a.id===selAlert.id?'sel':''}" data-id="${a.id}">
+      <div class="ar1"><span class="atype">${a.type}</span><span class="sev ${a.sev}">${a.sev}</span></div>
+      <div class="ar2"><span class="pn">${a.id}</span><span>${a.pn}</span><span>${a.loc}</span><span>${a.time}</span><span class="stat ${a.status}">${a.status}</span></div>
+    </div>`).join('');
+  document.querySelectorAll('.alert').forEach(el=>el.addEventListener('click',()=>{selAlert=ALERTS.find(a=>a.id===el.dataset.id);renderAlerts();renderInv();}));
+}
+const ICON={ok:'✓',flag:'!',missing:'✕',na:'·'};
+function renderInv(){
+  const a=selAlert;
+  document.getElementById('invQr').textContent=a.qr;
+  document.getElementById('invPn').textContent=a.pn;
+  document.getElementById('invCat').textContent=a.cat;
+  document.getElementById('invSev').innerHTML=`<span class="sev ${a.sev}">${a.sev}</span> &nbsp; <span class="stat ${a.status}">${a.status}</span>`;
+  document.getElementById('invTrack').onclick=()=>jtFromAlert(a.track);
+  document.getElementById('timeline').innerHTML=a.chain.map((n,i)=>{
+    let connCls='ok'; const prev=a.chain[i-1];
+    if(i>0){ if(n.st==='missing'||prev.st==='missing'||n.st==='flag'&&prev.st!=='ok') connCls='broken'; if(prev.st==='missing') connCls='broken'; }
+    return `<div class="tnode">
+      <div class="conn ${i>0?connCls:''}"></div>
+      <div class="ic ${n.st}">${ICON[n.st]}</div>
+      <div class="tl">${n.stage}</div>
+      <div class="ts">${n.place}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('verdictLine').innerHTML=`<div class="verdict-line ${a.verdict.cls}"><span style="font-size:16px">${a.verdict.cls==='bad'?'⛔':'⚠'}</span><span>${a.verdict.txt}</span></div>`;
+}
+
+// Map
+const GEOA=[
+  {city:'Surabaya',x:535,y:362,sev:'Critical'},{city:'Medan',x:150,y:120,sev:'Critical'},
+  {city:'Makassar',x:662,y:325,sev:'High'},{city:'Pekanbaru',x:205,y:205,sev:'High'},
+  {city:'Bandung',x:405,y:362,sev:'Medium'},{city:'Palembang',x:285,y:300,sev:'Medium'},
+  {city:'Jakarta',x:378,y:330,sev:'Medium'},
+];
+const sevColor={Critical:C.red,High:C.orange,Medium:C.amber};
+const sevR={Critical:16,High:12,Medium:9};
+function renderMap(){
+  const islands=[
+    {cx:205,cy:200,rx:58,ry:150,rot:-35,name:'Sumatra',lx:120,ly:215},
+    {cx:475,cy:372,rx:135,ry:22,rot:-4,name:'Java',lx:430,ly:415},
+    {cx:545,cy:225,rx:120,ry:95,rot:0,name:'Kalimantan',lx:495,ly:160},
+    {cx:672,cy:300,rx:50,ry:88,rot:12,name:'Sulawesi',lx:700,ly:250},
+    {cx:885,cy:285,rx:105,ry:78,rot:0,name:'Papua',lx:845,ly:230},
+    {cx:735,cy:285,rx:32,ry:16,rot:0,name:'',lx:0,ly:0},
+    {cx:640,cy:402,rx:55,ry:12,rot:0,name:'',lx:0,ly:0},
+  ];
+  const isl=islands.map(o=>`<ellipse class="island" cx="${o.cx}" cy="${o.cy}" rx="${o.rx}" ry="${o.ry}" transform="rotate(${o.rot} ${o.cx} ${o.cy})"/>${o.name?`<text class="islabel" x="${o.lx}" y="${o.ly}">${o.name}</text>`:''}`).join('');
+  const bubs=GEOA.map(g=>`<circle class="bub" cx="${g.x}" cy="${g.y}" r="${sevR[g.sev]}" fill="${sevColor[g.sev]}" fill-opacity="0.72"/><text class="citylab" x="${g.x+sevR[g.sev]+5}" y="${g.y+4}">${g.city}</text>`).join('');
+  document.getElementById('mapwrap').innerHTML=`<svg class="map" viewBox="0 0 1000 460" preserveAspectRatio="xMidYMid meet">${isl}${bubs}</svg>`;
+}
+
+// Event log
+const LOG=[
+  {t:'08:11:24',type:'Cloning',pn:'08234-M99-K1L0',loc:'Surabaya',sev:'Critical'},
+  {t:'08:03:51',type:'Provenance',pn:'06430-KVB-T020',loc:'Makassar',sev:'High'},
+  {t:'07:52:09',type:'Unregistered',pn:'43120-K0J-N010',loc:'Medan',sev:'Critical'},
+  {t:'07:40:33',type:'Copyproof',pn:'08234-M9P-F0S0',loc:'Pekanbaru',sev:'High'},
+  {t:'07:28:47',type:'Cloning',pn:'23100-KZL-B030',loc:'Bandung',sev:'Medium'},
+  {t:'07:14:02',type:'Copyproof',pn:'08234-M99-K1L0',loc:'Palembang',sev:'High'},
+  {t:'07:05:18',type:'Location',pn:'13101-KZP-C020',loc:'Palembang',sev:'Medium'},
+  {t:'06:51:40',type:'Provenance',pn:'06430-KVB-T020',loc:'Jakarta',sev:'High'},
+  {t:'06:38:55',type:'Unregistered',pn:'08232-M5J-A0L0',loc:'Bekasi',sev:'Critical'},
+  {t:'06:22:11',type:'Copyproof',pn:'43120-K0J-N010',loc:'Medan',sev:'High'},
+];
+const sevPillColor={Critical:'#b32d2d',High:'#bf4d23',Medium:'#9a7400'};
+let logFilter='all';
+function renderLog(){
+  const rows=LOG.filter(l=>logFilter==='all'||l.type===logFilter);
+  document.getElementById('logBody').innerHTML=rows.map(l=>`
+    <tr><td class="tcell">${l.t}</td><td style="font-weight:600">${l.type}</td><td class="pn">${l.pn}</td><td>${l.loc}</td>
+    <td><span class="sev ${l.sev}">${l.sev}</span></td></tr>`).join('') || `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:18px">No events of this type.</td></tr>`;
+}
+
+function init(){
+  renderKPIs();
+  for(let i=0;i<11;i++){const r=makeScan();r._new=false;feedRows.push(r);}
+  document.getElementById('lastEvt').textContent=feedRows[0].t+' WIB';
+  renderFeed(); startFeed();
+  renderAlerts(); renderInv(); renderMap(); renderLog(); jtInit();
+
+  document.getElementById('liveBtn').addEventListener('click',()=>{
+    live=!live; const b=document.getElementById('liveBtn');
+    b.classList.toggle('paused',!live); document.getElementById('liveTxt').textContent=live?'Live':'Paused';
+  });
+  document.getElementById('refreshBtn').addEventListener('click',()=>{addScan();});
+  document.getElementById('sevChips').addEventListener('click',e=>{
+    const c=e.target.closest('.chip'); if(!c)return;
+    [...e.currentTarget.children].forEach(x=>x.classList.remove('active')); c.classList.add('active');
+    sevFilter=c.dataset.s; renderAlerts();
+  });
+  document.getElementById('logChips').addEventListener('click',e=>{
+    const c=e.target.closest('.chip'); if(!c)return;
+    [...e.currentTarget.children].forEach(x=>x.classList.remove('active')); c.classList.add('active');
+    logFilter=c.dataset.t; renderLog();
+  });
+}
+// ---- QR Journey Tracker ----
+const QRDB={
+  'SQ-3B81-5520-A12':{pn:'08234-M5L-B1N0',cat:'Oil',vendor:'Oil Maker A',printer:'Menara',batch:'B-2210',verdict:{cls:'genuine',label:'Genuine'},
+    life:[['ok','Generate','QTRUST','2026-05-28 09:12'],['ok','Print','Menara','2026-05-29 14:40'],['ok','Production','Oil Maker A','2026-06-02 08:05'],['na','Distribution','AHM internal','—'],['ok','Consumer','1 scan','2026-06-12 14:22']],
+    scans:[{t:'2026-06-12 14:22',city:'Bandung',x:405,y:362,v:'genuine',vl:'Genuine',ch:'SeQure App'}],
+    concl:{cls:'good',txt:'Clean journey — single consumer scan, full upstream chain intact, copyproof passed. Authentic product.'}},
+  'SQ-7F3A-2291-91C':{pn:'08234-M99-K1L0',cat:'Oil',vendor:'Oil Maker B',printer:'Cahaya',batch:'B-2231',verdict:{cls:'suspected',label:'Suspected — cloning'},
+    life:[['ok','Generate','QTRUST','2026-05-30 10:01'],['ok','Print','Cahaya','2026-06-01 11:20'],['ok','Production','Oil Maker B','2026-06-04 07:48'],['na','Distribution','AHM internal','—'],['flag','Consumer','3 scans · far apart','2026-06-15']],
+    scans:[{t:'2026-06-15 07:31',city:'Surabaya',x:535,y:362,v:'genuine',vl:'Genuine',ch:'SeQure App'},{t:'2026-06-15 08:05',city:'Medan',x:150,y:120,v:'suspected',vl:'Suspected',ch:'WhatsApp'},{t:'2026-06-15 08:11',city:'Makassar',x:662,y:325,v:'suspected',vl:'Suspected',ch:'SeQure App'}],
+    concl:{cls:'bad',txt:'Genuine code cloned — the same QR was scanned in Surabaya, Medan and Makassar within 40 minutes (~1,800 km apart). Physical copies of a real label are in circulation.'}},
+  'SQ-22B8-7740-4D0':{pn:'06430-KVB-T020',cat:'Brake Pad',vendor:'Brake Pad Vendor',printer:'Ohtomi',batch:'BP-1180',verdict:{cls:'suspected',label:'Suspected — provenance gap'},
+    life:[['ok','Generate','QTRUST','2026-05-25 08:30'],['ok','Print','Ohtomi','2026-05-27 09:10'],['missing','Production','No record','—'],['na','Distribution','AHM internal','—'],['flag','Consumer','1 scan','2026-06-15 08:03']],
+    scans:[{t:'2026-06-15 08:03',city:'Makassar',x:662,y:325,v:'suspected',vl:'Suspected',ch:'SeQure App'}],
+    concl:{cls:'bad',txt:'No production scan on record — the code was printed but never logged at the production line, then surfaced at a consumer scan. Likely diverted from printing surplus.'}},
+  'SQ-9C14-7731-77E':{pn:'08234-M9P-F0S0',cat:'Oil',vendor:'Oil Maker B',printer:'Menara',batch:'B-2230',verdict:{cls:'suspected',label:'Suspected — copyproof fail'},
+    life:[['ok','Generate','QTRUST','2026-05-31 09:40'],['ok','Print','Menara','2026-06-02 10:15'],['ok','Production','Oil Maker B','2026-06-05 08:20'],['na','Distribution','AHM internal','—'],['flag','Consumer','copyproof failed','2026-06-15 07:40']],
+    scans:[{t:'2026-06-15 07:40',city:'Pekanbaru',x:205,y:205,v:'suspected',vl:'Suspected',ch:'WhatsApp'}],
+    concl:{cls:'bad',txt:'Upstream chain is intact but the SeQure copyproof canvas failed verification — a physical clone of a genuine label rather than a digital copy of the code.'}},
+  'SQ-4A77-3120-12B':{pn:'23100-KZL-B030',cat:'Drive Belt',vendor:'Drive Belt Vendor',printer:'Ohtomi',batch:'D-1190',verdict:{cls:'review',label:'Needs review — velocity'},
+    life:[['ok','Generate','QTRUST','2026-05-26 08:00'],['ok','Print','Ohtomi','2026-05-28 13:30'],['ok','Production','Drive Belt Vendor','2026-06-01 07:55'],['na','Distribution','AHM internal','—'],['flag','Consumer','scan burst','2026-06-15 07:28']],
+    scans:[{t:'2026-06-15 07:24',city:'Bandung',x:405,y:362,v:'genuine',vl:'Genuine',ch:'SeQure App'},{t:'2026-06-15 07:26',city:'Bandung',x:413,y:368,v:'review',vl:'Needs Review',ch:'SeQure App'},{t:'2026-06-15 07:28',city:'Bandung',x:398,y:356,v:'review',vl:'Needs Review',ch:'Web'}],
+    concl:{cls:'warn',txt:'Abnormal scan velocity — three scans on this code within four minutes in one area. Chain is intact; monitor for localized cloning.'}},
+  'SQ-6E90-8845-A35':{pn:'13101-KZP-C020',cat:'Piston',vendor:'Piston Vendor',printer:'KDS',batch:'P-0455',verdict:{cls:'genuine',label:'Resolved — authorized'},
+    life:[['ok','Generate','QTRUST','2026-05-24 09:05'],['ok','Print','KDS','2026-05-26 10:40'],['ok','Production','Piston Vendor','2026-05-30 08:10'],['na','Distribution','AHM internal','—'],['ok','Consumer','1 scan','2026-06-15 07:05']],
+    scans:[{t:'2026-06-15 07:05',city:'Palembang',x:285,y:300,v:'genuine',vl:'Genuine',ch:'SeQure App'}],
+    concl:{cls:'good',txt:'Scanned outside the expected distribution region, but the full chain is intact and copyproof passed — resolved as an authorized cross-region transfer. Authentic.'}},
+};
+const sevC2={genuine:C.green,review:C.amber,suspected:C.orange,confirmed:C.red};
+function jtMap(scans){
+  const islands=[{cx:205,cy:200,rx:58,ry:150,rot:-35,name:'Sumatra',lx:120,ly:215},{cx:475,cy:372,rx:135,ry:22,rot:-4,name:'Java',lx:430,ly:415},{cx:545,cy:225,rx:120,ry:95,rot:0,name:'Kalimantan',lx:495,ly:160},{cx:672,cy:300,rx:50,ry:88,rot:12,name:'Sulawesi',lx:700,ly:250},{cx:885,cy:285,rx:105,ry:78,rot:0,name:'Papua',lx:845,ly:230},{cx:735,cy:285,rx:32,ry:16,rot:0,name:''},{cx:640,cy:402,rx:55,ry:12,rot:0,name:''}];
+  const isl=islands.map(o=>`<ellipse class="island" cx="${o.cx}" cy="${o.cy}" rx="${o.rx}" ry="${o.ry}" transform="rotate(${o.rot} ${o.cx} ${o.cy})"/>${o.name?`<text class="islabel" x="${o.lx}" y="${o.ly}">${o.name}</text>`:''}`).join('');
+  let pathLine='';
+  if(scans.length>1){const pts=scans.map(s=>`${s.x},${s.y}`).join(' ');pathLine=`<polyline points="${pts}" fill="none" stroke="${C.orange}" stroke-width="2" stroke-dasharray="5 5" opacity="0.7"/>`;}
+  const pins=scans.map((s,i)=>`<circle cx="${s.x}" cy="${s.y}" r="13" fill="${sevC2[s.v]}" fill-opacity="0.85" stroke="#fff" stroke-width="2"/><text x="${s.x}" y="${s.y+4}" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">${i+1}</text><text class="citylab" x="${s.x+17}" y="${s.y+4}">${s.city}</text>`).join('');
+  return `<svg class="map" viewBox="0 0 1000 460" preserveAspectRatio="xMidYMid meet">${isl}${pathLine}${pins}</svg>`;
+}
+function jtRender(rec){
+  const ic={ok:'✓',flag:'!',missing:'✕',na:'·'};
+  const tl=rec.life.map((n,i)=>{let cc='okc';const p=rec.life[i-1];if(i>0&&(n[0]==='missing'||p[0]==='missing'||n[0]==='flag'))cc='broken';return `<div class="tnode"><div class="conn ${i>0?cc:''}"></div><div class="ic ${n[0]}">${ic[n[0]]}</div><div class="tl">${n[1]}</div><div class="ts">${n[2]}<br>${n[3]}</div></div>`;}).join('');
+  const scans=rec.scans.map((s,i)=>`<div class="scanitem"><span class="st">${s.t}</span><span class="sc"><span class="jtnum">${i+1}</span>${s.city}<small>${s.ch}</small></span><span class="vb ${s.v}">${s.vl}</span></div>`).join('');
+  return `
+    <div class="jtsum">
+      <div><div class="kv">QR ID</div><span class="qid">${rec.id}</span></div>
+      <div class="kv">Part Number<b>${rec.pn}</b></div>
+      <div class="kv">Category<b>${rec.cat}</b></div>
+      <div class="kv">Production vendor<b>${rec.vendor}</b></div>
+      <div class="kv">Printer<b>${rec.printer}</b></div>
+      <div class="kv">Batch<b>${rec.batch}</b></div>
+      <div style="margin-left:auto"><span class="vb ${rec.verdict.cls}" style="font-size:13px;padding:5px 12px">${rec.verdict.label}</span></div>
+    </div>
+    <div class="jth">Lifecycle chain</div>
+    <div class="timeline">${tl}</div>
+    <div class="jtgrid">
+      <div><div class="jth">Scan history (${rec.scans.length})</div>${scans}</div>
+      <div><div class="jth">Scan locations &amp; path</div>${jtMap(rec.scans)}</div>
+    </div>
+    <div class="verdict-line ${rec.concl.cls}"><span style="font-size:16px">${rec.concl.cls==='good'?'✓':rec.concl.cls==='bad'?'⛔':'⚠'}</span><span>${rec.concl.txt}</span></div>`;
+}
+function jtTrack(raw){
+  const id=(raw||'').trim().toUpperCase();
+  const el=document.getElementById('jtResult');
+  if(!id){el.innerHTML='';return;}
+  const key=Object.keys(QRDB).find(k=>k===id||k.includes(id));
+  if(key){const rec=Object.assign({id:key},QRDB[key]);el.innerHTML=jtRender(rec);return;}
+  el.innerHTML=`<div class="jtsum"><div><div class="kv">QR ID</div><span class="qid">${id}</span></div><div style="margin-left:auto"><span class="vb confirmed" style="font-size:13px;padding:5px 12px">Confirmed counterfeit</span></div></div>
+    <div class="verdict-line bad"><span style="font-size:16px">⛔</span><span><b>Not found in the generation registry.</b> No QR with this ID was ever generated by QTRUST — this is a rogue (fabricated) code and the product is definitively counterfeit.</span></div>`;
+}
+function jtFromAlert(id){const inp=document.getElementById('jtInput');if(inp)inp.value=id;jtTrack(id);const r=document.getElementById('jtResult');if(r)r.scrollIntoView({behavior:'smooth',block:'center'});}
+function jtInit(){
+  const chips=Object.keys(QRDB).concat(['SQ-0000-0000-RGE']);
+  document.getElementById('jtChips').innerHTML=chips.map(k=>`<span class="jtchip" data-id="${k}">${k}</span>`).join('');
+  document.getElementById('jtChips').addEventListener('click',e=>{const c=e.target.closest('.jtchip');if(!c)return;document.getElementById('jtInput').value=c.dataset.id;jtTrack(c.dataset.id);});
+  document.getElementById('jtBtn').addEventListener('click',()=>jtTrack(document.getElementById('jtInput').value));
+  document.getElementById('jtInput').addEventListener('keydown',e=>{if(e.key==='Enter')jtTrack(e.target.value);});
+  document.getElementById('jtInput').value='SQ-7F3A-2291-91C';
+  jtTrack('SQ-7F3A-2291-91C');
+}
+
+window.addEventListener('load', init);
+</script>
+</body>
+</html>

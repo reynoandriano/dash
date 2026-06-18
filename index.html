@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QTRUST × AHM — SeQure Dashboard Suite</title>
+<style>
+  :root{--navy:#16264f;--blue:#2E5496;--blue2:#4a72c4;--ink:#1b2334;--muted:#6c7689;--bg:#e9edf4;--card:#fff;--line:#e4e9f1;--soft:#f4f7fb;--green:#1f9d6b;--shadow:0 1px 2px rgba(16,32,64,.06),0 8px 24px rgba(16,32,64,.07);}
+  *{box-sizing:border-box}html,body{margin:0;padding:0}
+  body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.5;}
+  .hero{background:linear-gradient(120deg,#101d3d,#2e5496 130%);color:#fff;padding:46px 0 54px;}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 24px;}
+  .logo{font-weight:800;font-size:22px;letter-spacing:.5px;}.logo .x{opacity:.55;font-weight:500;margin:0 7px;}
+  .sequre{font-size:11px;text-transform:uppercase;letter-spacing:2.5px;opacity:.7;margin-top:3px;}
+  .hero h1{font-size:30px;margin:22px 0 8px;font-weight:800;letter-spacing:-.5px;}
+  .hero p{font-size:15px;opacity:.85;max-width:680px;margin:0;}
+  .sect{margin:38px 0 14px;display:flex;align-items:center;gap:12px;}
+  .sect h2{font-size:13px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin:0;font-weight:700;}
+  .sect .line{flex:1;height:1px;background:var(--line);}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+  .card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow);text-decoration:none;color:inherit;transition:transform .12s,box-shadow .12s,border-color .12s;min-height:188px;}
+  .card:hover{transform:translateY(-3px);box-shadow:0 12px 34px rgba(16,32,64,.14);border-color:var(--blue2);}
+  .lv{display:inline-block;font-size:11px;font-weight:800;color:var(--blue);background:#eef2fb;padding:3px 10px;border-radius:20px;letter-spacing:.5px;width:fit-content;}
+  .card h3{font-size:18px;margin:14px 0 6px;color:var(--navy);}
+  .card p{font-size:13px;color:var(--muted);margin:0;flex:1;}
+  .go{margin-top:14px;font-size:13px;font-weight:700;color:var(--blue);}
+  .card:hover .go{text-decoration:underline;}
+  .full{grid-column:1/-1;}
+  .internal .lv{color:var(--green);background:#e7f6ee;}
+  .note{font-size:12.5px;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:18px;}
+  .note b{color:var(--ink);}
+  .footer{margin:40px 0 50px;font-size:12px;color:var(--muted);text-align:center;}
+  @media(max-width:820px){.grid{grid-template-columns:1fr;}.hero h1{font-size:25px;}}
+</style>
+</head>
+<body>
+  <div class="hero">
+    <div class="wrap">
+      <div class="logo">QTRUST<span class="x">×</span>AHM</div>
+      <div class="sequre">SeQure Authentication</div>
+      <h1>Product Authenticity Dashboard Suite</h1>
+      <p>Business-intelligence prototypes for QR-based product authentication across executive, tactical and operational levels — plus an internal client-operations console. Click a card to open a dashboard; KPIs and panels inside each link to their own detail pages.</p>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="sect"><h2>AHM — Product Authenticity Suite</h2><div class="line"></div></div>
+    <div class="grid">
+      <a class="card" href="Dashboard_Executive_QTrust_AHM.html">
+        <span class="lv">Level 1</span>
+        <h3>Executive</h3>
+        <p>Brand-protection posture &amp; risk exposure: authenticity index, counterfeit rate, supply-chain funnel, geographic heat, portfolio.</p>
+        <span class="go">Open dashboard →</span>
+      </a>
+      <a class="card" href="Dashboard_Manager_QTrust_AHM.html">
+        <span class="lv">Level 2</span>
+        <h3>Manager</h3>
+        <p>Tactical view: vendor benchmarking (5 oil makers), print-to-generate reconciliation, sortable SKU watchlist, signal breakdown.</p>
+        <span class="go">Open dashboard →</span>
+      </a>
+      <a class="card" href="Dashboard_Operations_QTrust_AHM.html">
+        <span class="lv">Level 3</span>
+        <h3>Operations</h3>
+        <p>Live scan feed, alert queue, per-QR provenance investigation, and the QR Journey Tracker for end-to-end code tracing.</p>
+        <span class="go">Open dashboard →</span>
+      </a>
+    </div>
+
+    <div class="sect"><h2>Internal — QTRUST Management</h2><div class="line"></div></div>
+    <div class="grid">
+      <a class="card internal full" href="Dashboard_Client_Operations_QTrust_Internal.html">
+        <span class="lv">Internal</span>
+        <h3>Client Operations Console</h3>
+        <p>QTRUST management view across all clients: portfolio health, SLA, GCP cost &amp; unit economics, AHM spotlight, support &amp; delivery.</p>
+        <span class="go">Open dashboard →</span>
+      </a>
+    </div>
+
+    <div class="note"><b>Prototype · illustrative data.</b> All figures are sample data for demonstration. Client names other than AHM, and oil-maker vendor names, are placeholders. Marked “Confidential — internal” for framing only.</div>
+
+    <div class="footer">QTRUST · PT Langgeng Sukses Abadi Tekhnologi — SeQure Authentication</div>
+  </div>
+</body>
+</html>
